@@ -1,0 +1,28 @@
+home-assistant:
+  env:
+    - name: TZ
+      value: Europe/Berlin
+
+  service:
+    port: 8123
+
+  ingress:
+    enabled: true
+    className: traefik
+    hosts:
+      - host: smart-home.lawalakanbi.de
+        paths:
+          - path: /
+            pathType: Prefix
+  configuration:
+    enabled: true
+    forceInit: true
+    trusted_proxies:
+        - 10.244.0.0/16 # whole pod network; a single pod IP breaks when Traefik restarts
+
+  persistence:
+    enabled: true
+    storageClass: longhorn-storage-class
+    accessMode: ReadWriteOnce
+    size: 10Gi
+
