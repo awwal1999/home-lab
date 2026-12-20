@@ -22,8 +22,8 @@ spec:
           #   namespace: observability-system
           # - name: immich
           #   namespace: immich-apps
-          # - name: media-server
-          #   namespace: media-server-apps
+          - name: media-server
+            namespace: media-server-apps
           - name: mosquitto
             namespace: smart-home-apps
           - name: home-assistant
