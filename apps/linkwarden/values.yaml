@@ -35,7 +35,7 @@ bookmark:
   ingress:
     main:
       hosts:
-        - host: bookmark.lawalakanbi.de
+        - host: bookmark.lawalakanbi.com
           paths:
             - path: /
               pathType: Prefix

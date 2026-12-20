@@ -238,7 +238,7 @@ media-server:
       enabled: true
       nameOverride: jellyfin
       hosts:
-        - host: movies.lawalakanbi.de
+        - host: movies.lawalakanbi.com
           paths:
             - path: /
               pathType: Prefix
@@ -249,7 +249,7 @@ media-server:
       enabled: true
       nameOverride: jellyseer
       hosts:
-        - host: movie-request.lawalakanbi.de
+        - host: movie-request.lawalakanbi.com
           paths:
             - path: /
               pathType: Prefix

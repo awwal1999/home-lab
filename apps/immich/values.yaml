@@ -22,7 +22,7 @@ immich:
 #            kubernetes.io/ingress.class: traefik
             #  traefik.ingress.kubernetes.io/router.middlewares: unlimited-body@kubernetescrd # we need to find a means to increase the body size for uploads for now this is not working
         hosts:
-          - host: photos.lawalakanbi.de
+          - host: photos.lawalakanbi.com
             paths:
               - path: /
                 pathType: Prefix

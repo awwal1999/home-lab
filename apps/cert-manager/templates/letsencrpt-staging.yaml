@@ -4,7 +4,7 @@ metadata:
   name: letsencrypt-staging
 spec:
   acme:
-    email: "CHANGE_ME@lawalakanbi.de" # TODO: your email for Let's Encrypt notices
+    email: "awwal1999@gmail.com"
     server: "https://acme-staging-v02.api.letsencrypt.org/directory"
     privateKeySecretRef:
       name: "letsencrypt-staging"

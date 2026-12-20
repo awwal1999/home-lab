@@ -17,7 +17,7 @@ resume:
             pullPolicy: IfNotPresent
           env:
             - name: APP_URL
-              value: "https://resume.lawalakanbi.de"
+              value: "https://resume.lawalakanbi.com"
             - name: PRINTER_APP_URL
               value: "http://resume-printer.resume-apps.svc.cluster.local"
             - name: DATABASE_URL
@@ -88,7 +88,7 @@ resume:
   ingress:
     main:
       hosts:
-        - host: resume.lawalakanbi.de
+        - host: resume.lawalakanbi.com
           paths:
             - path: /
               pathType: Prefix

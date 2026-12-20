@@ -10,7 +10,7 @@ home-assistant:
     enabled: true
     className: traefik
     hosts:
-      - host: smart-home.lawalakanbi.de
+      - host: smart-home.lawalakanbi.com
         paths:
           - path: /
             pathType: Prefix

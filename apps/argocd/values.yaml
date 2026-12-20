@@ -18,7 +18,7 @@ argocd:
     ingress:
       enabled: true
       ingressClassName: traefik
-      hostname: argocd.lawalakanbi.de
+      hostname: argocd.lawalakanbi.com
 
 
 fullnameOverride: "argocd"
@@ -40,6 +40,6 @@ server:
   ingress:
     enabled: true
     ingressClassName: traefik
-    hostname: argocd.lawalakanbi.de
+    hostname: argocd.lawalakanbi.com
 
 
