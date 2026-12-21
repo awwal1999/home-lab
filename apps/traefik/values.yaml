@@ -2,4 +2,4 @@ traefik:
   service:
     type: LoadBalancer
     externalIPs:
-      - 192.168.178.240 # TODO: must be inside the MetalLB pool
+      - 192.168.2.240 # must be inside the MetalLB pool

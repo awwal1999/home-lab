@@ -23,8 +23,6 @@ external-secret (needs a 1Password service account), grafana-prometheus, immich,
 linkwarden, minio-operator, resume.
 
 ## Before the first deploy - TODOs
-- [ ] `apps/metallb/values.yaml` + `apps/traefik/values.yaml`: IP range of MY LAN
-      (placeholder `192.168.178.x` = FritzBox default), outside the router's DHCP range
 - [ ] `apps/zigbee2mqtt/values.yaml`: dongle path from `ls -l /dev/serial/by-id/`
 - [ ] Media server: see `docs/media-server.md` (storage folder, node hostname, PIA secret)
 - [ ] Zigbee2MQTT frontend is a NodePort without login - set `frontend.auth_token` or keep LAN-only

@@ -3,4 +3,4 @@ metallb:
   speaker:
     ignoreExcludeLB: true # Ignore the exclude-lb annotation on the node this infra is still running on a single node cluster hence, all services are running on the control plane node
   ipPool:
-    - 192.168.178.231-192.168.178.240 # TODO: free range on YOUR LAN (outside router DHCP)
+    - 192.168.2.231-192.168.2.240 # outside the router DHCP range (Speedport default .100-.199)
