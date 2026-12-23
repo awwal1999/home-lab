@@ -29,10 +29,13 @@ linkwarden, minio-operator, resume.
 
 ## Bootstrap (single node, Ubuntu)
 ```bash
+# free ~1 GB RAM: boot without the desktop (undo: sudo systemctl set-default graphical.target)
+sudo systemctl set-default multi-user.target && sudo reboot
 curl -sfL https://get.k3s.io | sh -s - --disable traefik --disable servicelb
 # install Argo CD once by hand, then let it manage itself + everything else
 helm dependency build apps/argocd
 helm install argocd apps/argocd -n argocd-system --create-namespace
+# Longhorn disk setup: run the 3 commands at the bottom of apps/longhorn/values.yaml
 kubectl apply -f gitops/apps-for-apps.yaml
 ```
 

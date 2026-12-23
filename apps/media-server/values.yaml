@@ -279,7 +279,7 @@ media-server:
       enabled: true
       type: persistentVolumeClaim
       accessMode: ReadWriteOnce
-      size: 50Gi
+      size: 120Gi
       nameOverride: media-server-pvc
       storageClass: media-server-storage-class
       advancedMounts:

@@ -12,7 +12,7 @@ subtitle sites.
 sudo mkdir -p /mnt/local-volume/media-server
 hostname   # put this in apps/media-server/templates/media-server-pv.yaml
 ```
-The volume is 50Gi. Raise `capacity.storage` in the PV if the disk allows.
+The volume is 120Gi (laptop SSD has ~190 GB free). Raise `capacity.storage` in the PV if the disk allows.
 
 ## 2. PIA credentials (never commit these)
 Gluetun needs your PIA login (the `p1234567` username, not your email):
