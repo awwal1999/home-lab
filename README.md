@@ -27,17 +27,60 @@ linkwarden, minio-operator, resume.
 - [ ] Media server: see `docs/media-server.md` (storage folder, PIA secret)
 - [ ] Zigbee2MQTT frontend is a NodePort without login - set `frontend.auth_token` or keep LAN-only
 
-## Bootstrap (single node, Ubuntu)
+## Bootstrap (single node, Ubuntu laptop awwal-xps-13-9360)
 ```bash
-# free ~1 GB RAM: boot without the desktop (undo: sudo systemctl set-default graphical.target)
-sudo systemctl set-default multi-user.target && sudo reboot
-curl -sfL https://get.k3s.io | sh -s - --disable traefik --disable servicelb
-# install Argo CD once by hand, then let it manage itself + everything else
+# 1. Laptop as a server: keep running with lid closed, no Wi-Fi power saving
+sudo sed -i 's/^#\?HandleLidSwitch=.*/HandleLidSwitch=ignore/; s/^#\?HandleLidSwitchExternalPower=.*/HandleLidSwitchExternalPower=ignore/' /etc/systemd/logind.conf
+sudo systemctl restart systemd-logind
+sudo sed -i 's/wifi.powersave = 3/wifi.powersave = 2/' /etc/NetworkManager/conf.d/default-wifi-powersave-on.conf
+sudo systemctl restart NetworkManager
+
+# 2. Packages Longhorn needs + git + helm
+sudo apt update && sudo apt install -y open-iscsi nfs-common git curl
+sudo systemctl enable --now iscsid
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+# 3. k3s (without its own Traefik/ServiceLB: this repo brings Traefik + MetalLB)
+curl -sfL https://get.k3s.io | sh -s - --disable traefik --disable servicelb --write-kubeconfig-mode 644
+mkdir -p ~/.kube && cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+kubectl get nodes   # should show awwal-xps-13-9360 Ready
+
+# 4. Folders + Longhorn disk on this node
+sudo mkdir -p /mnt/local-volume/longhorn-data /mnt/local-volume/media-server
+kubectl label node awwal-xps-13-9360 node.longhorn.io/create-default-disk=config
+kubectl annotate node awwal-xps-13-9360 node.longhorn.io/default-disks-config='[{"name":"internal-ssd","path":"/mnt/local-volume/longhorn-data","allowScheduling":true,"tags":["san-disk-1tb"]}]' --overwrite
+
+# 5. Clone this repo
+git clone https://github.com/awwal1999/home-lab.git && cd home-lab
+
+# 6. Argo CD (installed once by hand; afterwards it manages itself)
 helm dependency build apps/argocd
 helm install argocd apps/argocd -n argocd-system --create-namespace
-# Longhorn disk setup: run the 3 commands at the bottom of apps/longhorn/values.yaml
+
+# 7. Private repo: let Argo CD read it (GitHub fine-grained token, read-only "Contents" on home-lab)
+kubectl -n argocd-system create secret generic repo-home-lab \
+  --from-literal=type=git --from-literal=url=https://github.com/awwal1999/home-lab \
+  --from-literal=username=awwal1999 --from-literal=password='<GITHUB_TOKEN>'
+kubectl -n argocd-system label secret repo-home-lab argocd.argoproj.io/secret-type=repository
+
+# 8. Media server VPN secret (PIA username p1234567, not email)
+kubectl create namespace media-server-apps
+kubectl -n media-server-apps create secret generic media-server \
+  --from-literal=OPENVPN_USER='<PIA_USER>' --from-literal=OPENVPN_PASSWORD='<PIA_PASSWORD>'
+
+# 9. Hand everything to Argo CD
 kubectl apply -f gitops/apps-for-apps.yaml
+watch kubectl get applications -n argocd-system
+
+# 10. Argo CD UI (LAN): admin password, then port-forward
+kubectl -n argocd-system get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+kubectl -n argocd-system port-forward --address 0.0.0.0 svc/argocd-server 8080:80   # open http://192.168.2.145:8080
+
+# 11. When all apps are Healthy: boot without desktop to free ~1 GB RAM
+sudo systemctl set-default multi-user.target && sudo reboot
 ```
+Zigbee2MQTT stays in CrashLoop until the dongle is plugged in and its path is set in
+`apps/zigbee2mqtt/values.yaml` - that's expected.
 
 ## Rules
 - No secrets in git. `.env` files are ignored; real secrets go through External Secrets.
