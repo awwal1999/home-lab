@@ -47,10 +47,8 @@ curl -sfL https://get.k3s.io | sh -s - --disable traefik --disable servicelb --w
 mkdir -p ~/.kube && cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
 kubectl get nodes   # should show awwal-xps-13-9360 Ready
 
-# 4. Folders + Longhorn disk on this node
-sudo mkdir -p /mnt/local-volume/longhorn-data /mnt/local-volume/media-server
-kubectl label node awwal-xps-13-9360 node.longhorn.io/create-default-disk=config
-kubectl annotate node awwal-xps-13-9360 node.longhorn.io/default-disks-config='[{"name":"internal-ssd","path":"/mnt/local-volume/longhorn-data","allowScheduling":true,"tags":["san-disk-1tb"]}]' --overwrite
+# 4. Folder for the media server (Longhorn disk gets tagged after Longhorn is up - see step 9b)
+sudo mkdir -p /mnt/local-volume/media-server
 
 # 5. Clone this repo
 git clone https://github.com/awwal1999/home-lab.git && cd home-lab
@@ -73,6 +71,10 @@ kubectl -n media-server-apps create secret generic media-server \
 # 9. Hand everything to Argo CD
 kubectl apply -f gitops/apps-for-apps.yaml
 watch kubectl get applications -n argocd-system   # Ctrl+C to leave
+
+# 9b. Once longhorn is Healthy: tag its disk so volumes can be created
+DISK=$(kubectl -n longhorn-system get nodes.longhorn.io awwal-xps-13-9360 -o jsonpath='{.spec.disks}' | grep -o 'default-disk-[a-z0-9]*' | head -1)
+kubectl -n longhorn-system patch nodes.longhorn.io awwal-xps-13-9360 --type merge -p "{\"spec\":{\"disks\":{\"$DISK\":{\"tags\":[\"san-disk-1tb\"]}}}}"
 
 # 10. Argo CD UI (LAN): admin password, then port-forward
 kubectl -n argocd-system get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo

@@ -24,8 +24,7 @@ longhorn:
     allowEmptyNodeSelectorVolume: "false"
 
 
-# One-time node setup (single disk: the XPS internal SSD). Run before Argo CD syncs Longhorn:
-#   sudo mkdir -p /mnt/local-volume/longhorn-data
-#   kubectl label node awwal-xps-13-9360 node.longhorn.io/create-default-disk=config
-#   kubectl annotate node awwal-xps-13-9360 node.longhorn.io/default-disks-config='[{"name":"internal-ssd","path":"/mnt/local-volume/longhorn-data","allowScheduling":true,"tags":["san-disk-1tb"]}]' --overwrite
-# (tag name kept as "san-disk-1tb" so defaultDiskSelector above still matches)
+# One-time node setup: Longhorn creates a default disk at /var/lib/longhorn/ without tags.
+# Tag it so the defaultDiskSelector / StorageClass diskSelector "san-disk-1tb" matches:
+#   DISK=$(kubectl -n longhorn-system get nodes.longhorn.io awwal-xps-13-9360 -o jsonpath='{.spec.disks}' | grep -o 'default-disk-[a-z0-9]*' | head -1)
+#   kubectl -n longhorn-system patch nodes.longhorn.io awwal-xps-13-9360 --type merge -p "{\"spec\":{\"disks\":{\"$DISK\":{\"tags\":[\"san-disk-1tb\"]}}}}"
