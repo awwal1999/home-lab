@@ -4,6 +4,6 @@ type: application
 version: 0.1.0
 dependencies:
   - name: traefik
-    version: '35.0.1'
+    version: '43.3.1'
     repository: https://traefik.github.io/charts
 
