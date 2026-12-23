@@ -29,11 +29,13 @@ linkwarden, minio-operator, resume.
 
 ## Bootstrap (single node, Ubuntu laptop awwal-xps-13-9360)
 ```bash
-# 1. Laptop as a server: keep running with lid closed, no Wi-Fi power saving
-sudo sed -i 's/^#\?HandleLidSwitch=.*/HandleLidSwitch=ignore/; s/^#\?HandleLidSwitchExternalPower=.*/HandleLidSwitchExternalPower=ignore/' /etc/systemd/logind.conf
-sudo systemctl restart systemd-logind
+# 1. Laptop as a server: ignore lid close (drop-in, applies after next reboot;
+#    do NOT restart systemd-logind - that kills the desktop session -> black screen),
+#    no Wi-Fi power saving, SSH for when the desktop is off
+sudo mkdir -p /etc/systemd/logind.conf.d
+printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\n' | sudo tee /etc/systemd/logind.conf.d/lid.conf
 sudo sed -i 's/wifi.powersave = 3/wifi.powersave = 2/' /etc/NetworkManager/conf.d/default-wifi-powersave-on.conf
-sudo systemctl restart NetworkManager
+sudo apt install -y openssh-server
 
 # 2. Packages Longhorn needs + git + helm
 sudo apt update && sudo apt install -y open-iscsi nfs-common git curl
@@ -70,7 +72,7 @@ kubectl -n media-server-apps create secret generic media-server \
 
 # 9. Hand everything to Argo CD
 kubectl apply -f gitops/apps-for-apps.yaml
-watch kubectl get applications -n argocd-system
+watch kubectl get applications -n argocd-system   # Ctrl+C to leave
 
 # 10. Argo CD UI (LAN): admin password, then port-forward
 kubectl -n argocd-system get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
