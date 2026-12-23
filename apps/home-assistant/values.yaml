@@ -18,7 +18,7 @@ home-assistant:
     enabled: true
     forceInit: true
     trusted_proxies:
-        - 10.244.0.0/16 # whole pod network; a single pod IP breaks when Traefik restarts
+        - 10.42.0.0/16 # k3s pod network (Traefik pod); a single pod IP breaks when Traefik restarts
 
   persistence:
     enabled: true
