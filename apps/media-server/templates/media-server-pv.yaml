@@ -19,4 +19,4 @@ spec:
             - key: kubernetes.io/hostname
               operator: In
               values:
-                - CHANGE_ME  # TODO: output of `hostname` on the Ubuntu PC
+                - awwal-xps-13-9360  # node name = lowercased `hostname` of the Ubuntu PC
