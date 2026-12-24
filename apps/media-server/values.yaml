@@ -44,6 +44,7 @@ media-server:
             VPN_SERVICE_PROVIDER: "private internet access"
             SERVER_REGIONS: 'DE Berlin,DE Frankfurt'
             TZ: "Europe/Berlin"
+            OPENVPN_PROTOCOL: "tcp" # UDP handshakes time out from this network; TCP is more reliable
             UPDATER_PERIOD: "24h" # refresh PIA server list daily (built-in list goes stale)
           envFrom:
             - secretRef:
