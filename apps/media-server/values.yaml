@@ -45,6 +45,7 @@ media-server:
             SERVER_REGIONS: 'DE Frankfurt' # Berlin servers don't accept OpenVPN-TCP 8443 from this line
             TZ: "Europe/Berlin"
             OPENVPN_PROTOCOL: "tcp" # UDP handshakes time out from this network; TCP is more reliable
+            OPENVPN_ENDPOINT_PORT: "443" # PIA servers here only answer on TCP 443 (8443/80/853 time out)
             UPDATER_PERIOD: "24h" # refresh PIA server list daily (built-in list goes stale)
           envFrom:
             - secretRef:
