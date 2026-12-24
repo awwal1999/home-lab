@@ -34,3 +34,13 @@ The IP shown must be a PIA (Berlin) address, not your home IP.
 - Jellyfin: https://movies.lawalakanbi.com (LAN NodePort 30000)
 - Jellyseerr: https://movie-request.lawalakanbi.com
 - Radarr on the LAN: NodePort 30001
+
+## Troubleshooting the VPN
+- Gluetun connects to PIA Frankfurt over **TCP 443** (other ports/regions time out from this line).
+- If logs show `connect ... timed out` / `Host is unreachable` to old IPs, the built-in PIA
+  server list is stale. Refresh it once outside the VPN, then restart the vpn-tunnel deployment:
+```bash
+kubectl -n media-server-apps run gluetun-update-servers --rm -i --restart=Never \
+  --image=qmcgaw/gluetun:v3.41.3 --overrides='{"spec":{"nodeName":"awwal-xps-13-9360","volumes":[{"name":"g","hostPath":{"path":"/mnt/local-volume/media-server/config/gluetun","type":"DirectoryOrCreate"}}],"containers":[{"name":"gluetun-update-servers","image":"qmcgaw/gluetun:v3.41.3","command":["/gluetun-entrypoint","update","-enduser","-providers","private internet access"],"volumeMounts":[{"name":"g","mountPath":"/gluetun"}]}]}}'
+kubectl -n media-server-apps rollout restart deployment media-server-vpn-tunnel
+```
