@@ -218,6 +218,24 @@ media-server:
       ports:
         prowlarr:
           port: 9696
+    prowlarr-local:
+      enabled: true
+      nameOverride: prowlarr-local
+      controller: prowlarr
+      type: NodePort
+      ports:
+        prowlarr:
+          port: 9696
+          nodePort: 30002
+    nzbget-local:
+      enabled: true
+      nameOverride: nzbget-local
+      controller: vpn-tunnel
+      type: NodePort
+      ports:
+        nzbget:
+          port: 6789
+          nodePort: 30003
     jellyseer:
         enabled: true
         nameOverride: jellyseer
