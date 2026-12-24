@@ -42,7 +42,7 @@ media-server:
 #            FIREWALL_VPN_INPUT_PORTS: 6789 For safetry this is not required, as the VPN is not exposed to the outside world
             FIREWALL_INPUT_PORTS: 6789 #This is the port that is use to expose the NZBGet service to other pods
             VPN_SERVICE_PROVIDER: "private internet access"
-            SERVER_REGIONS: 'DE Berlin,DE Frankfurt'
+            SERVER_REGIONS: 'DE Frankfurt' # Berlin servers don't accept OpenVPN-TCP 8443 from this line
             TZ: "Europe/Berlin"
             OPENVPN_PROTOCOL: "tcp" # UDP handshakes time out from this network; TCP is more reliable
             UPDATER_PERIOD: "24h" # refresh PIA server list daily (built-in list goes stale)
