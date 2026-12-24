@@ -31,7 +31,7 @@ media-server:
           dependsOn: nzbget
           image:
             repository: qmcgaw/gluetun
-            tag: v3.40.0
+            tag: v3.41.3
             pullPolicy: IfNotPresent
           securityContext:
             capabilities:
@@ -42,9 +42,9 @@ media-server:
 #            FIREWALL_VPN_INPUT_PORTS: 6789 For safetry this is not required, as the VPN is not exposed to the outside world
             FIREWALL_INPUT_PORTS: 6789 #This is the port that is use to expose the NZBGet service to other pods
             VPN_SERVICE_PROVIDER: "private internet access"
-            SERVER_REGIONS: 'DE Berlin'
+            SERVER_REGIONS: 'DE Berlin,DE Frankfurt'
             TZ: "Europe/Berlin"
-            SERVER_HOSTNAMES: "de-berlin.privacy.network"
+            UPDATER_PERIOD: "24h" # refresh PIA server list daily (built-in list goes stale)
           envFrom:
             - secretRef:
                 name: media-server
